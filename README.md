@@ -1,1 +1,1 @@
-#PICO CTF
+#PICO_CTF
