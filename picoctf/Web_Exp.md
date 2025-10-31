@@ -29,20 +29,12 @@ picoCTF{y0u_m4d3_1t_79a0ddc6}
 
 ## Concepts learnt:
 
--Comments in SQL are of type `--` or multiline `/* */`
-- Some useful things for CTF's
-- PostgreSQL / SQLite
-    'hello' || ' world'        -- Concatenate
-    'hello' LIKE 'h%'          -- Pattern match
-    'hello' GLOB 'h*'          -- SQLite pattern
-    'hello' IN ('hi', 'hello') -- Check in list
-    'hello' || UPPER('sql')    -- Mix literal + function
-    'hello' = 'HELLO'          -- Comparison
-    'hello' != 'bye'           -- Not equal
-    'hello' || TRIM('  yo  ')  -- Append trimmed string
-    'hello' ~ '^h'             -- Regex match (PostgreSQL)
-    'hello' IS NOT NULL        -- Null check
-    'hello' COLLATE NOCASE     -- Change collation
+- SQL injection is basically just tricking the app into running your own SQL code
+- Filters can be bypassed in lots of ways - comments like `--` get blocked, so you use `;` instead
+- Different databases have different tricks: PostgreSQL uses `||` to concatenate, SQLite too
+- You can break up blacklisted words using concatenation - if they block "admin", you can do `ad'+'min` or similar
+- The cool part is that `--` comments out the rest of the query, so you can ignore passwords and other checks
+- Pattern matching and string functions are your friends when filters get stricter
 
 ## Resources:
 
@@ -89,22 +81,12 @@ picoCTF{s4rv3r_s1d3_t3mp14t3_1nj3ct10n5_4r3_c001_9451989d}
 ## Concepts learnt:
 
 - To know if a website allows `Server Side Template Injection` we can enter something like `{{3*3}}` and checking inspect or Ctrl+U to know the source code of updated page we can see the chnage as 9 instead of {{3*3}}. 
-- This is Jinja2 (Python) template because:
-```
-{{7*7}} -> 49
-{{7*'7'}} -> 7777777
-```
-- If it had been Twig (PHP) then:
-```
-{{7*7}} -> 49
-{{7*'7'}} -> 49
-```
-- If it had been ERB (Ruby) then: 
-```
-<%= 7*7 %> -> 49
-```
-- Standard payload that can be checked is ``{{ self._TemplateReference__context.cycler.__init__.__globals__.os.popen('whoami').read() }}``
-- `{{''.__class__.__base__.__subclasses__()[141].__init__.__globals__['sys'].modules['os'].popen("id").read()}}`
+- This is Jinja2 (Python) template because `{{7*'7'}}` gives `7777777` (string repetition), not `49`
+- If it was Twig (PHP) or ERB (Ruby), math operations work differently - both `{{7*7}}` and `{{7*'7'}}` would give `49`
+- Once you know it's Jinja2, you can start poking around with `{{config}}`, `{{self}}` etc to see what objects are available
+- The trick is accessing the globals through `__init__.__globals__` which lets you get to the `os` module and run commands
+- Payload: `{{ self._TemplateReference__context.cycler.__init__.__globals__.os.popen('whoami').read() }}` basically just lets you execute shell commands
+- There are other payloads too like `{{''.__class__.__base__.__subclasses__()[141].__init__.__globals__['sys'].modules['os'].popen("id").read()}}` that do similar stuff
 
 ## Resources:
 
@@ -117,35 +99,36 @@ picoCTF{s4rv3r_s1d3_t3mp14t3_1nj3ct10n5_4r3_c001_9451989d}
 
 # 3. Cookies
 
-> Put in the challenge's description here
+> Who doesn't love cookies? Try to figure out the best one. http://mercury.picoctf.net:21485/
 
 ## Solution:
 
-- Include as many steps as you can with your thought process
-- You **must** include images such as screenshots wherever relevant.
-
-```
-put codes & terminal outputs here using triple backticks
-
-you may also use ```python for python codes for example
-```
+- Initially the cookie name had value -1 
+![alt text](image-11.png)
+- Then it changed to 0 after entering the nnickerdoodle 
+![alt text](image-12.png)
+- Every time we change the cookie value the page output chnages as i tried it 1 and website became as follows:
+![alt text](image-13.png)
+- Then I tried 2 and it said I love oatmeal raisin cookies!
+- Then 10 I love biscotti cookies!
+- Then I started looking the file which was doing this... and yes got it 
+- There I searcehd `picoCTF` and got picoCTF{3v3ry1_l0v3s_c00k135_94190c8a}
 
 ## Flag:
 
 ```
-picoCTF{}
+picoCTF{3v3ry1_l0v3s_c00k135_94190c8a}
 ```
 
 ## Concepts learnt:
 
-- Include the new topics you've come across and explain them in brief
-- 
-
-## Notes:
-
-- Include any alternate tangents you went on while solving the challenge, including mistakes & other solutions you found.
-- 
+- Cookies are just small files that browsers store and send to the server with each request
+- The thing is, cookies are stored on YOUR computer, so you can literally just change them whenever you want
+- Open dev tools (F12), go to Application tab, and you can edit cookies directly - the server has no idea
+- This challenge was basically just changing a cookie value and seeing what happens - totally client-side manipulation
+- Applications that trust cookies for important stuff (like determining what you can see) are basically asking to be hacked
+- The lesson: never trust the client. If something matters, check it on the server side instead of relying on client-side cookies 
 
 ## Resources:
 
-- Include the resources you've referred to with links. [example hyperlink](https://google.com)
+- None
